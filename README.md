@@ -81,6 +81,7 @@ cp .env.example .env
 - **Claude API (isteğe bağlı):** `LLM_PROVIDER=anthropic`, `ANTHROPIC_API_KEY=<anahtarınız>`
 - **Anahtarsız / Çevrimdışı Mod:** `LLM_PROVIDER=taklit`
 - **LangSmith İzleme:** `LANGCHAIN_TRACING_V2=true`, `LANGCHAIN_API_KEY=<anahtarınız>`
+- **API Kota ve Maliyet Koruması:** `AZAMI_SORU_KARAKTERI=600`, `AZAMI_CIKTI_TOKENI=512`, `DAKIKALIK_ISTEK_LIMITI=5`, `GUNLUK_ISTEK_KOTASI=30`, `GUNLUK_TOKEN_KOTASI=100000`. Sınır aşılınca `HTTP 429` döner; kalan kota ve harcanan tokenlar `GET /kota` ile izlenir.
 
 ### 3. FastAPI Sunucusunu Başlatın
 ```bash

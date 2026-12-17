@@ -6,6 +6,7 @@ import logging
 import os
 import time
 import uuid
+from collections import defaultdict, deque
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 
+from ajanlar.model import gunluk_token_ozeti
 from uygulama.akis import arastirma_akisi
 from uygulama.semalar import ArastirmaIstegi, ArastirmaYaniti, IsDurumYaniti, NihaiRapor
 
@@ -38,6 +40,64 @@ uygulama = FastAPI(
 
 # Bellek içi asenkron/senkron iş kayıt deposu
 ISLER: dict[str, dict[str, Any]] = {}
+
+# API anahtarı maliyet ve kötüye kullanım koruması için bellek içi kota deposu
+IP_ISTEK_ZAMANLARI: dict[str, deque[float]] = defaultdict(deque)
+GUNLUK_KOTA_KAYDI: dict[str, Any] = {"gun": "", "sayac": 0}
+
+
+def _kota_kontrol_et(istemci_ip: str) -> dict[str, int]:
+    """
+    POST /research için dakikalık IP hız sınırını, günlük istek kotasını ve
+    günlük toplam token kotasını denetler. Limit aşılırsa HTTP 429 döndürür.
+    """
+    dakikalik_limit = int(os.getenv("DAKIKALIK_ISTEK_LIMITI", "5"))
+    gunluk_kota = int(os.getenv("GUNLUK_ISTEK_KOTASI", "30"))
+    gunluk_token_kotasi = int(os.getenv("GUNLUK_TOKEN_KOTASI", "100000"))
+    simdi_ts = time.time()
+    bugun = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    if GUNLUK_KOTA_KAYDI["gun"] != bugun:
+        GUNLUK_KOTA_KAYDI["gun"] = bugun
+        GUNLUK_KOTA_KAYDI["sayac"] = 0
+
+    token_ozeti = gunluk_token_ozeti()
+    if token_ozeti["toplam_token"] >= gunluk_token_kotasi:
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                f"Günlük toplam token kotası ({gunluk_token_kotasi} token) doldu. "
+                "Lütfen yarın tekrar deneyin."
+            ),
+            headers={"Retry-After": "3600"},
+        )
+
+    if GUNLUK_KOTA_KAYDI["sayac"] >= gunluk_kota:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Günlük araştırma kotası ({gunluk_kota} istek) doldu. Lütfen yarın tekrar deneyin.",
+            headers={"Retry-After": "3600"},
+        )
+
+    kuyruk = IP_ISTEK_ZAMANLARI[istemci_ip]
+    while kuyruk and (simdi_ts - kuyruk[0]) > 60.0:
+        kuyruk.popleft()
+
+    if len(kuyruk) >= dakikalik_limit:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Dakikalık istek sınırı ({dakikalik_limit} istek/dk) aşıldı. Lütfen biraz bekleyin.",
+            headers={"Retry-After": "60"},
+        )
+
+    kuyruk.append(simdi_ts)
+    GUNLUK_KOTA_KAYDI["sayac"] += 1
+    return {
+        "kalan_gunluk_kota": max(0, gunluk_kota - GUNLUK_KOTA_KAYDI["sayac"]),
+        "gunluk_kota": gunluk_kota,
+        "dakikalik_limit": dakikalik_limit,
+        "kalan_token_kotasi": max(0, gunluk_token_kotasi - token_ozeti["toplam_token"]),
+    }
 
 
 def _simdi_iso() -> str:
@@ -180,6 +240,33 @@ async def saglik_kontrolu() -> dict[str, str]:
     return {"durum": "tamam"}
 
 
+@uygulama.get("/kota")
+async def kota_durumu() -> dict[str, Any]:
+    """Günlük kalan istek ve token kotasını, girdi/çıktı limitleriyle birlikte döndürür."""
+    gunluk_kota = int(os.getenv("GUNLUK_ISTEK_KOTASI", "30"))
+    dakikalik_limit = int(os.getenv("DAKIKALIK_ISTEK_LIMITI", "5"))
+    gunluk_token_kotasi = int(os.getenv("GUNLUK_TOKEN_KOTASI", "100000"))
+    azami_soru_karakteri = int(os.getenv("AZAMI_SORU_KARAKTERI", "600"))
+    azami_cikti_tokeni = int(os.getenv("AZAMI_CIKTI_TOKENI", "512"))
+    bugun = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    kullanilan_istek = GUNLUK_KOTA_KAYDI["sayac"] if GUNLUK_KOTA_KAYDI["gun"] == bugun else 0
+    token_ozeti = gunluk_token_ozeti()
+    return {
+        "gun": bugun,
+        "kullanilan_istek": kullanilan_istek,
+        "kalan_gunluk_kota": max(0, gunluk_kota - kullanilan_istek),
+        "gunluk_kota": gunluk_kota,
+        "dakikalik_limit": dakikalik_limit,
+        "harcanan_girdi_token": token_ozeti["girdi_token"],
+        "harcanan_cikti_token": token_ozeti["cikti_token"],
+        "harcanan_toplam_token": token_ozeti["toplam_token"],
+        "gunluk_token_kotasi": gunluk_token_kotasi,
+        "kalan_token_kotasi": max(0, gunluk_token_kotasi - token_ozeti["toplam_token"]),
+        "azami_soru_karakteri": azami_soru_karakteri,
+        "azami_cikti_tokeni": azami_cikti_tokeni,
+    }
+
+
 @uygulama.post("/research", response_model=ArastirmaYaniti)
 async def arastirma_baslat(
     govde: ArastirmaIstegi, istek: Request, yanit: Response
@@ -189,6 +276,9 @@ async def arastirma_baslat(
     - asenkron_mod=true: hemen HTTP 202 ile is_id döndürür.
     - asenkron_mod=false: akışı bekler ve HTTP 200 ile raporu döndürür.
     """
+    istemci_ip = istek.client.host if istek.client else "bilinmiyor"
+    _kota_kontrol_et(istemci_ip)
+
     is_id = str(uuid.uuid4())
     simdi = _simdi_iso()
     ISLER[is_id] = {

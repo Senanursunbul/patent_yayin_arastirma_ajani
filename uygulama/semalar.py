@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator
@@ -50,6 +51,11 @@ class ArastirmaIstegi(BaseModel):
         temiz = deger.strip()
         if not temiz:
             raise ValueError("Soru alanı boş bırakılamaz.")
+        azami_karakter = int(os.getenv("AZAMI_SORU_KARAKTERI", "600"))
+        if len(temiz) > azami_karakter:
+            raise ValueError(
+                f"Soru en fazla {azami_karakter} karakter olabilir (girilen: {len(temiz)})."
+            )
         return temiz
 
 
