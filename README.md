@@ -1,0 +1,1 @@
+# patent_yayin_arastirma_ajani
