@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Ortam değişkenleri ve gizli anahtarlar
+.env
+.env.local
+
+# IDE ve işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Çalışma çıktıları
+degerlendirme/son_degerlendirme_raporu.json
+*.log
