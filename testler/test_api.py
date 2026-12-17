@@ -9,6 +9,15 @@ from uygulama.ana import uygulama
 
 
 @pytest.mark.asyncio
+async def test_ana_sayfa_arayuzu_200_doner():
+    tasima = ASGITransport(app=uygulama)
+    async with AsyncClient(transport=tasima, base_url="http://test") as istemci:
+        yanit = await istemci.get("/")
+    assert yanit.status_code == 200
+    assert "Patent ve Akademik Yayın Araştırma Ajanı" in yanit.text
+
+
+@pytest.mark.asyncio
 async def test_saglik_kontrolu_200_doner():
     tasima = ASGITransport(app=uygulama)
     async with AsyncClient(transport=tasima, base_url="http://test") as istemci:

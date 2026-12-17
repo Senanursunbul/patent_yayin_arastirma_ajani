@@ -7,13 +7,14 @@ import os
 import time
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from uygulama.akis import arastirma_akisi
 from uygulama.semalar import ArastirmaIstegi, ArastirmaYaniti, IsDurumYaniti, NihaiRapor
@@ -162,6 +163,15 @@ async def beklenmeyen_hata_yakalayici(istek: Request, hata: Exception):
         status_code=500,
         content={"detay": "Sunucu içi beklenmeyen hata oluştu."},
     )
+
+
+ARAYUZ_DOSYASI = Path(__file__).resolve().parent.parent / "arayuz" / "index.html"
+
+
+@uygulama.get("/", include_in_schema=False)
+async def ana_sayfa():
+    """Etkileşimli Türkçe web arayüzünü sunar."""
+    return FileResponse(ARAYUZ_DOSYASI)
 
 
 @uygulama.get("/healthz")

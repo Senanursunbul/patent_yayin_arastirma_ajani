@@ -86,7 +86,7 @@ cp .env.example .env
 ```bash
 uvicorn uygulama.ana:uygulama --reload --port 8000
 ```
-Tarayıcıda **`http://localhost:8000/docs`** adresini açarak etkileşimli Swagger arayüzünden tüm uç noktaları test edebilirsiniz.
+Tarayıcıda **`http://localhost:8000/`** adresinden Türkçe web arayüzünü, **`http://localhost:8000/docs`** adresinden ise etkileşimli Swagger API arayüzünü kullanabilirsiniz.
 
 ### 4. API Kullanım Örnekleri
 ```bash

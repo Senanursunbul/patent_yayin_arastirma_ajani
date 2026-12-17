@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY uygulama/ ./uygulama/
 COPY ajanlar/ ./ajanlar/
 COPY araclar/ ./araclar/
+COPY arayuz/ ./arayuz/
 COPY degerlendirme/ ./degerlendirme/
 COPY testler/ ./testler/
 COPY pyproject.toml ./
