@@ -6,314 +6,446 @@
   <title>Patent ve Akademik Yayın Araştırma Ajanı</title>
   <style>
     :root {
-      --arka-plan: #0f172a;
-      --kart: #1e293b;
-      --kart-acik: #26354d;
-      --kenar: #334155;
-      --metin: #f1f5f9;
-      --metin-ikincil: #94a3b8;
-      --vurgu: #38bdf8;
-      --vurgu-koyu: #0284c7;
-      --basari: #22c55e;
-      --uyari: #f59e0b;
-      --hata: #ef4444;
+      --arka-plan: #f8fafc;
+      --kart: #ffffff;
+      --kenar: #e2e8f0;
+      --metin: #0f172a;
+      --metin-ikincil: #475569;
+      --metin-soluk: #64748b;
+      --vurgu: #4f46e5;
+      --vurgu-hover: #4338ca;
+      --vurgu-acik: #eef2ff;
+      --basari: #15803d;
+      --basari-acik: #dcfce7;
+      --uyari: #b45309;
+      --uyari-acik: #fef3c7;
+      --hata: #b91c1c;
+      --hata-acik: #fee2e2;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #1e293b, var(--arka-plan) 60%);
+      background: var(--arka-plan);
       color: var(--metin);
       min-height: 100vh;
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
+    /* Üst çubuk */
+    .ust-cubuk {
+      background: var(--kart);
+      border-bottom: 1px solid var(--kenar);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .marka {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--metin);
+    }
+
+    .marka-nokta {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--vurgu);
+    }
+
+    .ust-sag {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+    }
+
+    .durum-etiketi {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--basari-acik);
+      color: var(--basari);
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .api-link {
+      color: var(--metin-ikincil);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .api-link:hover { color: var(--vurgu); }
+
+    /* Ana kapsayıcı */
     .kapsayici {
-      max-width: 1120px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 42px 20px 80px;
     }
 
-    header {
+    /* Giriş (Hero) alanı */
+    .giris-alani {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .giris-alani h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--metin);
+      margin-bottom: 10px;
+    }
+
+    .giris-alani p {
+      font-size: 1.02rem;
+      color: var(--metin-ikincil);
+      max-width: 620px;
+      margin: 0 auto 22px;
+    }
+
+    /* 3 adımlı mini rehber */
+    .adim-seridi {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .adim-kapsul {
+      background: var(--kart);
+      border: 1px solid var(--kenar);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      color: var(--metin-ikincil);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .adim-no {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--vurgu-acik);
+      color: var(--vurgu);
+      font-weight: 700;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Arama kutusu kartı */
+    .arama-karti {
+      background: var(--kart);
+      border: 1px solid var(--kenar);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .arama-girdisi {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 1.04rem;
+      font-family: inherit;
+      color: var(--metin);
+      background: transparent;
+      padding: 6px 4px;
+    }
+
+    .arama-girdisi::placeholder { color: #94a3b8; }
+
+    .arama-alt {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--kenar);
-    }
-
-    .baslik-grubu h1 {
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .baslik-grubu p {
-      color: var(--metin-ikincil);
-      font-size: 0.92rem;
-      margin-top: 4px;
-    }
-
-    .ust-baglantilar {
-      display: flex;
       gap: 10px;
-      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
     }
 
-    .rozet {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--vurgu);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      text-decoration: none;
-    }
-
-    .rozet.yesil {
-      background: rgba(34, 197, 94, 0.14);
-      color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.35);
-    }
-
-    .rozet.sari {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-
-    .kart {
-      background: var(--kart);
-      border: 1px solid var(--kenar);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-    }
-
-    .form-etiket {
-      display: block;
+    .ayar-ac-dugme {
+      background: transparent;
+      border: none;
+      color: var(--metin-soluk);
       font-size: 0.85rem;
       font-weight: 600;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-
-    textarea, input[type="text"], select {
-      width: 100%;
-      background: #0f172a;
-      color: var(--metin);
-      border: 1px solid var(--kenar);
-      border-radius: 10px;
-      padding: 11px 13px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    textarea:focus, input[type="text"]:focus, select:focus {
-      border-color: var(--vurgu);
-    }
-
-    .ornek-sorular {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 10px 0 16px;
-    }
-
-    .ornek-dugme {
-      background: var(--kart-acik);
-      color: #cbd5e1;
-      border: 1px solid var(--kenar);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
       cursor: pointer;
-      transition: all 0.15s;
+      padding: 6px 8px;
+      border-radius: 8px;
     }
+    .ayar-ac-dugme:hover { background: #f1f5f9; color: var(--metin); }
 
-    .ornek-dugme:hover {
-      border-color: var(--vurgu);
-      color: #fff;
-    }
-
-    .secenek-izgara {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    .onay-satiri {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      align-items: center;
-      margin-bottom: 16px;
-      font-size: 0.88rem;
-      color: #cbd5e1;
-    }
-
-    .onay-satiri label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-
-    .ana-dugme {
-      background: linear-gradient(135deg, var(--vurgu), var(--vurgu-koyu));
-      color: #082f49;
-      font-weight: 700;
-      font-size: 0.96rem;
+    .arastir-dugmesi {
+      background: var(--vurgu);
+      color: #ffffff;
       border: none;
-      border-radius: 10px;
-      padding: 12px 24px;
+      border-radius: 11px;
+      padding: 11px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
+      transition: background 0.15s;
+    }
+    .arastir-dugmesi:hover { background: var(--vurgu-hover); }
+    .arastir-dugmesi:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Gizli gelişmiş ayarlar */
+    .gelismis-panel {
+      margin-top: 14px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--kenar);
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      font-size: 0.85rem;
     }
 
-    .ana-dugme:hover { opacity: 0.94; }
-    .ana-dugme:active { transform: scale(0.99); }
-    .ana-dugme:disabled { opacity: 0.55; cursor: not-allowed; }
+    .gelismis-panel label {
+      display: block;
+      color: var(--metin-ikincil);
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+    }
 
-    .ikincil-dugme {
-      background: var(--kart-acik);
-      color: var(--metin);
+    .gelismis-panel input[type="text"],
+    .gelismis-panel select {
+      width: 100%;
+      padding: 8px 10px;
       border: 1px solid var(--kenar);
       border-radius: 8px;
-      padding: 7px 13px;
-      font-size: 0.82rem;
+      background: #fff;
+      font-size: 0.88rem;
+      color: var(--metin);
+    }
+
+    .onay-kutulari {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding-top: 4px;
+    }
+
+    .onay-kutulari label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+      margin: 0;
       cursor: pointer;
     }
 
-    .ikincil-dugme:hover { border-color: var(--vurgu); }
+    /* Örnek sorular */
+    .ornek-baslik {
+      font-size: 0.82rem;
+      color: var(--metin-soluk);
+      margin-bottom: 8px;
+      text-align: center;
+    }
 
-    .durum-cubugu {
+    .ornek-izgara {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .ornek-kart {
+      background: var(--kart);
+      border: 1px solid var(--kenar);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .ornek-kart:hover {
+      border-color: var(--vurgu);
+      transform: translateY(-1px);
+    }
+
+    .ornek-kart small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--vurgu);
+      margin-bottom: 3px;
+    }
+
+    .ornek-kart span {
+      font-size: 0.86rem;
+      color: var(--metin);
+    }
+
+    /* Yükleniyor / Hata kutusu */
+    .bilgi-kutusu {
       display: none;
       align-items: center;
       gap: 12px;
-      padding: 14px 16px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      margin-bottom: 20px;
-      font-size: 0.9rem;
+      background: var(--vurgu-acik);
+      border: 1px solid #c7d2fe;
+      color: #312e81;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      font-size: 0.92rem;
+      font-weight: 500;
     }
 
-    .durum-cubugu.hata {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
+    .bilgi-kutusu.hata {
+      background: var(--hata-acik);
+      border-color: #fecaca;
+      color: var(--hata);
     }
 
     .doner {
       width: 18px;
       height: 18px;
-      border: 3px solid rgba(56, 189, 248, 0.25);
+      border: 3px solid #c7d2fe;
       border-top-color: var(--vurgu);
       border-radius: 50%;
       animation: don 0.8s linear infinite;
       flex-shrink: 0;
     }
-
     @keyframes don { to { transform: rotate(360deg); } }
 
-    .ozet-kutular {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .ozet-kutu {
-      background: #0f172a;
+    /* Sonuç kartları */
+    .sonuc-karti {
+      background: var(--kart);
       border: 1px solid var(--kenar);
-      border-radius: 10px;
-      padding: 12px 14px;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     }
 
-    .ozet-kutu .etiket { font-size: 0.75rem; color: var(--metin-ikincil); }
-    .ozet-kutu .deger { font-size: 1.05rem; font-weight: 700; margin-top: 3px; }
-
-    .ajan-adimlari {
+    .sonuc-ust-bilgi {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .etiket {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: var(--metin-ikincil);
+    }
+
+    .etiket.yesil { background: var(--basari-acik); color: var(--basari); }
+    .etiket.sari { background: var(--uyari-acik); color: var(--uyari); }
+    .etiket.mor { background: var(--vurgu-acik); color: var(--vurgu); }
+
+    .ozet-metni {
+      font-size: 0.95rem;
+      color: var(--metin);
+      white-space: pre-line;
+    }
+
+    /* Sekmeler */
+    .sekmeler {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--kenar);
       margin-bottom: 18px;
     }
 
-    .ajan-adimi {
-      background: #0f172a;
-      border: 1px solid var(--kenar);
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.87rem;
-      margin-top: 10px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--kenar);
-      vertical-align: top;
-    }
-
-    th {
-      color: var(--metin-ikincil);
+    .sekme {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 14px;
+      font-size: 0.9rem;
       font-weight: 600;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-    }
-
-    .sekme-cubugu {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--kenar);
-      padding-bottom: 10px;
-    }
-
-    .sekme-dugme {
-      background: transparent;
-      color: var(--metin-ikincil);
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      color: var(--metin-soluk);
       cursor: pointer;
     }
 
-    .sekme-dugme.aktif {
-      background: var(--kart-acik);
+    .sekme.aktif {
       color: var(--vurgu);
-      border-color: var(--kenar);
+      border-bottom-color: var(--vurgu);
+    }
+
+    /* Teknoloji olgunluk kartları */
+    .kume-karti {
+      border: 1px solid var(--kenar);
+      border-radius: 12px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      background: #fcfcfd;
+    }
+
+    .kume-baslik {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .kume-baslik h3 { font-size: 0.98rem; color: var(--metin); }
+    .kume-gerekce { font-size: 0.88rem; color: var(--metin-ikincil); }
+
+    /* Kaynak filtreleri ve belge kartları */
+    .filtre-cubugu {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filtre-dugme {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--metin-ikincil);
+      cursor: pointer;
+    }
+
+    .filtre-dugme.aktif {
+      background: var(--vurgu);
+      color: #fff;
     }
 
     .belge-karti {
-      background: #0f172a;
       border: 1px solid var(--kenar);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 14px 16px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .belge-ust {
@@ -321,87 +453,104 @@
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
-    .belge-baslik {
-      font-weight: 600;
-      color: #f8fafc;
-      text-decoration: none;
-    }
+    .belge-baslik { font-weight: 700; font-size: 0.94rem; color: var(--metin); }
+    .belge-meta { font-size: 0.79rem; color: var(--metin-soluk); margin-bottom: 6px; }
+    .belge-ozet { font-size: 0.88rem; color: var(--metin-ikincil); }
 
-    .belge-baslik:hover { color: var(--vurgu); text-decoration: underline; }
-
-    .belge-meta {
-      font-size: 0.78rem;
-      color: var(--metin-ikincil);
-      margin-bottom: 8px;
-    }
-
-    .belge-ozet {
-      font-size: 0.86rem;
-      color: #cbd5e1;
-    }
-
-    pre.markdown-alani {
-      background: #0f172a;
+    .markdown-kutu {
+      background: #f8fafc;
       border: 1px solid var(--kenar);
       border-radius: 10px;
       padding: 16px;
-      overflow-x: auto;
       white-space: pre-wrap;
+      font-size: 0.85rem;
+      color: var(--metin);
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .kopyala-dugme {
+      background: var(--kart);
+      border: 1px solid var(--kenar);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--metin);
+    }
+    .kopyala-dugme:hover { border-color: var(--vurgu); color: var(--vurgu); }
+
+    details.ajan-detay {
+      margin-top: 14px;
       font-size: 0.84rem;
-      color: #e2e8f0;
-      max-height: 460px;
+      color: var(--metin-soluk);
+    }
+
+    details.ajan-detay summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--metin-ikincil);
     }
 
     .gizli { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="kapsayici">
-    <header>
-      <div class="baslik-grubu">
-        <h1>Patent ve Akademik Yayın Araştırma Ajanı</h1>
-        <p>LangGraph StateGraph · MCP (OpenAlex + Patentler) · FastAPI · LangSmith</p>
-      </div>
-      <div class="ust-baglantilar">
-        <span id="saglikRozeti" class="rozet yesil">API Kontrol Ediliyor...</span>
-        <a href="/docs" target="_blank" class="rozet">Swagger API (/docs)</a>
-      </div>
-    </header>
+  <nav class="ust-cubuk">
+    <div class="marka">
+      <span class="marka-nokta"></span>
+      Patent &amp; Yayın Araştırma Ajanı
+    </div>
+    <div class="ust-sag">
+      <span id="saglikEtiketi" class="durum-etiketi">Bağlanıyor...</span>
+      <a href="/docs" target="_blank" class="api-link">API Dokümanı</a>
+    </div>
+  </nav>
 
-    <section class="kart">
+  <main class="kapsayici">
+    <section class="giris-alani">
+      <h1>Aklındaki teknik fikir daha önce yapılmış mı?</h1>
+      <p>
+        Proje fikrini veya teknik problemini Türkçe ya da İngilizce yaz; ajanımız akademik makaleleri ve
+        patentleri tarayıp sana kaynaklı bir karşılaştırma raporu çıkarsın.
+      </p>
+      <div class="adim-seridi">
+        <span class="adim-kapsul"><span class="adim-no">1</span> Fikrini yaz</span>
+        <span class="adim-kapsul"><span class="adim-no">2</span> Ajan makale &amp; patentleri tarasın</span>
+        <span class="adim-kapsul"><span class="adim-no">3</span> Kanıtlı raporu incele</span>
+      </div>
+    </section>
+
+    <section class="arama-karti">
       <form id="arastirmaFormu">
-        <label class="form-etiket" for="soruGirdisi">
-          Araştırılacak Teknik Problem veya Proje Fikri (Türkçe veya İngilizce)
-        </label>
         <textarea
           id="soruGirdisi"
+          class="arama-girdisi"
           rows="3"
-          placeholder="Örn: Endüstriyel motorlarda enerji verimliliği için kontrol yöntemleri nelerdir?"
+          placeholder="Örn: Endüstriyel motorlarda enerji verimliliği için hangi kontrol yöntemleri geliştirilmiş?"
           required
         ></textarea>
 
-        <div class="ornek-sorular">
-          <button type="button" class="ornek-dugme" data-soru="Endüstriyel motorlarda enerji verimliliği için kontrol yöntemleri nelerdir?">
-            Örnek (TR): Motor enerji verimliliği
+        <div class="arama-alt">
+          <button type="button" id="ayarAcDugmesi" class="ayar-ac-dugme">
+            Gelişmiş Ayarlar ▾
           </button>
-          <button type="button" class="ornek-dugme" data-soru="VFD sürücülerde kestirimci bakım ve rulman arıza tanısı yöntemleri nelerdir?">
-            Örnek (TR): Kestirimci bakım & MCSA
-          </button>
-          <button type="button" class="ornek-dugme" data-soru="Silicon carbide SiC inverter adaptive PWM modulation for high-efficiency PMSM drives">
-            Örnek (EN): SiC Inverter & PMSM
+          <button type="submit" id="baslatDugmesi" class="arastir-dugmesi">
+            Araştırmayı Başlat
           </button>
         </div>
 
-        <div class="secenek-izgara">
+        <div id="gelismisPanel" class="gelismis-panel gizli">
           <div>
-            <label class="form-etiket" for="ortamGirdisi">Uygulama Ortamı (İsteğe bağlı)</label>
-            <input id="ortamGirdisi" type="text" placeholder="Örn: Fabrika hattı, HVAC, pompa sürücü" />
+            <label for="ortamGirdisi">Uygulama Ortamı (İsteğe bağlı)</label>
+            <input id="ortamGirdisi" type="text" placeholder="Örn: Fabrika hattı, HVAC" />
           </div>
           <div>
-            <label class="form-etiket" for="azamiSonucSecimi">Azami Belge Sayısı</label>
+            <label for="azamiSonucSecimi">En Fazla Belge Sayısı</label>
             <select id="azamiSonucSecimi">
               <option value="6">6 Belge</option>
               <option value="8" selected>8 Belge</option>
@@ -409,79 +558,85 @@
               <option value="15">15 Belge</option>
             </select>
           </div>
+          <div class="onay-kutulari">
+            <label>
+              <input id="canliKaynakKutusu" type="checkbox" checked />
+              Canlı OpenAlex (uluslararası makaleler)
+            </label>
+            <label>
+              <input id="asenkronModKutusu" type="checkbox" />
+              Arka planda çalıştır (Asenkron Mod)
+            </label>
+          </div>
         </div>
-
-        <div class="onay-satiri">
-          <label>
-            <input id="canliKaynakKutusu" type="checkbox" checked />
-            Canlı OpenAlex API Kullan (Uluslararası akademik yayınlar)
-          </label>
-          <label>
-            <input id="asenkronModKutusu" type="checkbox" />
-            Asenkron Mod (HTTP 202 + İş Durumu Takibi)
-          </label>
-        </div>
-
-        <button id="baslatDugmesi" type="submit" class="ana-dugme">
-          Araştırmayı Başlat
-        </button>
       </form>
     </section>
 
-    <div id="durumCubugu" class="durum-cubugu">
-      <div id="donerIkon" class="doner"></div>
-      <div id="durumMetni">Ajan akışı çalışıyor...</div>
+    <div id="orneklerBolumu">
+      <div class="ornek-baslik">Nereden başlayacağını bilmiyorsan bir örneğe tıkla:</div>
+      <div class="ornek-izgara">
+        <button type="button" class="ornek-kart" data-soru="Endüstriyel motorlarda enerji verimliliği için kontrol yöntemleri nelerdir?">
+          <small>TÜRKÇE ÖRNEK</small>
+          <span>Endüstriyel motorlarda enerji verimliliği kontrol yöntemleri</span>
+        </button>
+        <button type="button" class="ornek-kart" data-soru="VFD sürücülerde kestirimci bakım ve rulman arıza tanısı yöntemleri nelerdir?">
+          <small>TÜRKÇE ÖRNEK</small>
+          <span>VFD sürücülerde kestirimci bakım ve rulman arıza tanısı</span>
+        </button>
+        <button type="button" class="ornek-kart" data-soru="Silicon carbide SiC inverter adaptive PWM modulation for high-efficiency PMSM drives">
+          <small>ENGLISH EXAMPLE</small>
+          <span>SiC inverter adaptive PWM modulation for PMSM drives</span>
+        </button>
+      </div>
     </div>
 
-    <section id="sonucAlani" class="gizli">
-      <div class="kart">
-        <div class="ozet-kutular" id="ozetKutular"></div>
+    <div id="bilgiKutusu" class="bilgi-kutusu">
+      <div id="donerIkon" class="doner"></div>
+      <div id="bilgiMetni">Araştırılıyor...</div>
+    </div>
 
-        <div style="margin-bottom: 10px; font-size: 0.82rem; color: var(--metin-ikincil); font-weight: 600;">
-          5 AJAN ÇALIŞMA AKIŞI (LangGraph StateGraph)
-        </div>
-        <div class="ajan-adimlari" id="ajanAdimlari"></div>
+    <section id="sonucBolumu" class="gizli">
+      <div class="sonuc-karti">
+        <div class="sonuc-ust-bilgi" id="ustEtiketler"></div>
+        <h2 style="font-size: 1.15rem; margin-bottom: 10px;">Araştırma Özeti</h2>
+        <div id="ozetMetni" class="ozet-metni"></div>
 
-        <h2 style="font-size: 1.1rem; margin: 14px 0 6px;">Teknoloji Karşılaştırma Matrisi ve TRL Kanıtları</h2>
-        <div style="overflow-x: auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Küme</th>
-                <th>Teknoloji</th>
-                <th>Patent</th>
-                <th>Makale</th>
-                <th>TRL</th>
-                <th>Kanıt Kimlikleri</th>
-                <th>Gerekçe</th>
-              </tr>
-            </thead>
-            <tbody id="matrisGovdesi"></tbody>
-          </table>
-        </div>
+        <details class="ajan-detay">
+          <summary>Arka planda çalışan 5 ajan adımını gör</summary>
+          <div id="ajanAdimlari" style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;"></div>
+        </details>
       </div>
 
-      <div class="kart">
-        <div class="sekme-cubugu">
-          <button type="button" class="sekme-dugme aktif" data-sekme="patentler">Patentler (<span id="patentSayaci">0</span>)</button>
-          <button type="button" class="sekme-dugme" data-sekme="makaleler">Akademik Yayınlar (<span id="makaleSayaci">0</span>)</button>
-          <button type="button" class="sekme-dugme" data-sekme="markdown">Markdown Raporu</button>
+      <div class="sonuc-karti">
+        <div class="sekmeler">
+          <button type="button" class="sekme aktif" data-sekme="teknolojiler">Teknolojiler &amp; Olgunluk (TRL)</button>
+          <button type="button" class="sekme" data-sekme="kaynaklar">Bulunan Kaynaklar (<span id="toplamBelgeSayisi">0</span>)</button>
+          <button type="button" class="sekme" data-sekme="rapor">Tam Rapor</button>
         </div>
 
-        <div id="sekme-patentler"></div>
-        <div id="sekme-makaleler" class="gizli"></div>
-        <div id="sekme-markdown" class="gizli">
-          <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
-            <button type="button" id="kopyalaDugmesi" class="ikincil-dugme">Markdown'ı Kopyala</button>
+        <div id="panel-teknolojiler"></div>
+
+        <div id="panel-kaynaklar" class="gizli">
+          <div class="filtre-cubugu">
+            <button type="button" class="filtre-dugme aktif" data-filtre="tumu">Tümü</button>
+            <button type="button" class="filtre-dugme" data-filtre="patent">Sadece Patentler</button>
+            <button type="button" class="filtre-dugme" data-filtre="makale">Sadece Akademik Makaleler</button>
           </div>
-          <pre id="markdownAlani" class="markdown-alani"></pre>
+          <div id="belgeListesi"></div>
+        </div>
+
+        <div id="panel-rapor" class="gizli">
+          <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+            <button type="button" id="kopyalaDugmesi" class="kopyala-dugme">Raporu Kopyala</button>
+          </div>
+          <pre id="markdownKutu" class="markdown-kutu"></pre>
         </div>
       </div>
     </section>
-  </div>
+  </main>
 
   <script>
-    const saglikRozeti = document.getElementById("saglikRozeti");
+    const saglikEtiketi = document.getElementById("saglikEtiketi");
     const arastirmaFormu = document.getElementById("arastirmaFormu");
     const soruGirdisi = document.getElementById("soruGirdisi");
     const ortamGirdisi = document.getElementById("ortamGirdisi");
@@ -489,58 +644,62 @@
     const canliKaynakKutusu = document.getElementById("canliKaynakKutusu");
     const asenkronModKutusu = document.getElementById("asenkronModKutusu");
     const baslatDugmesi = document.getElementById("baslatDugmesi");
-    const durumCubugu = document.getElementById("durumCubugu");
+    const ayarAcDugmesi = document.getElementById("ayarAcDugmesi");
+    const gelismisPanel = document.getElementById("gelismisPanel");
+    const bilgiKutusu = document.getElementById("bilgiKutusu");
     const donerIkon = document.getElementById("donerIkon");
-    const durumMetni = document.getElementById("durumMetni");
-    const sonucAlani = document.getElementById("sonucAlani");
+    const bilgiMetni = document.getElementById("bilgiMetni");
+    const sonucBolumu = document.getElementById("sonucBolumu");
 
-    // Canlılık kontrolü (/healthz)
+    let sonBelgeler = [];
+    let aktifFiltre = "tumu";
+
     fetch("/healthz")
       .then((y) => (y.ok ? y.json() : Promise.reject()))
-      .then(() => {
-        saglikRozeti.textContent = "API Hazır (/healthz: 200)";
-        saglikRozeti.className = "rozet yesil";
-      })
+      .then(() => { saglikEtiketi.textContent = "Sistem Hazır"; })
       .catch(() => {
-        saglikRozeti.textContent = "API Bağlantı Hatası";
-        saglikRozeti.className = "rozet sari";
+        saglikEtiketi.textContent = "Sunucu Kapalı";
+        saglikEtiketi.style.background = "#fee2e2";
+        saglikEtiketi.style.color = "#b91c1c";
       });
 
-    // Örnek soru butonları
-    document.querySelectorAll(".ornek-dugme").forEach((dugme) => {
-      dugme.addEventListener("click", () => {
-        soruGirdisi.value = dugme.dataset.soru;
+    ayarAcDugmesi.addEventListener("click", () => {
+      const gizli = gelismisPanel.classList.toggle("gizli");
+      ayarAcDugmesi.textContent = gizli ? "Gelişmiş Ayarlar ▾" : "Gelişmiş Ayarlar ▴";
+    });
+
+    document.querySelectorAll(".ornek-kart").forEach((kart) => {
+      kart.addEventListener("click", () => {
+        soruGirdisi.value = kart.dataset.soru;
         soruGirdisi.focus();
       });
     });
 
-    // Sekme geçişleri
-    document.querySelectorAll(".sekme-dugme").forEach((dugme) => {
+    document.querySelectorAll(".sekme").forEach((dugme) => {
       dugme.addEventListener("click", () => {
-        document.querySelectorAll(".sekme-dugme").forEach((d) => d.classList.remove("aktif"));
+        document.querySelectorAll(".sekme").forEach((d) => d.classList.remove("aktif"));
         dugme.classList.add("aktif");
         const hedef = dugme.dataset.sekme;
-        ["patentler", "makaleler", "markdown"].forEach((ad) => {
-          document.getElementById(`sekme-${ad}`).classList.toggle("gizli", ad !== hedef);
+        ["teknolojiler", "kaynaklar", "rapor"].forEach((ad) => {
+          document.getElementById(`panel-${ad}`).classList.toggle("gizli", ad !== hedef);
         });
       });
     });
 
-    document.getElementById("kopyalaDugmesi").addEventListener("click", async () => {
-      const metin = document.getElementById("markdownAlani").textContent;
-      await navigator.clipboard.writeText(metin);
-      document.getElementById("kopyalaDugmesi").textContent = "Kopyalandı!";
-      setTimeout(() => {
-        document.getElementById("kopyalaDugmesi").textContent = "Markdown'ı Kopyala";
-      }, 1500);
+    document.querySelectorAll(".filtre-dugme").forEach((dugme) => {
+      dugme.addEventListener("click", () => {
+        document.querySelectorAll(".filtre-dugme").forEach((d) => d.classList.remove("aktif"));
+        dugme.classList.add("aktif");
+        aktifFiltre = dugme.dataset.filtre;
+        belgeleriCiz();
+      });
     });
 
-    function durumGoster(mesaj, yukleniyor = true, hata = false) {
-      durumCubugu.style.display = "flex";
-      durumCubugu.classList.toggle("hata", hata);
-      donerIkon.classList.toggle("gizli", !yukleniyor);
-      durumMetni.textContent = mesaj;
-    }
+    document.getElementById("kopyalaDugmesi").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.getElementById("markdownKutu").textContent);
+      document.getElementById("kopyalaDugmesi").textContent = "Kopyalandı!";
+      setTimeout(() => { document.getElementById("kopyalaDugmesi").textContent = "Raporu Kopyala"; }, 1500);
+    });
 
     function htmlKacis(metin) {
       return String(metin || "")
@@ -550,28 +709,46 @@
         .replace(/"/g, "&quot;");
     }
 
-    function belgeKartlariOlustur(liste, bosMesaj) {
-      if (!liste.length) {
-        return `<p style="color: var(--metin-ikincil); font-size: 0.9rem;">${bosMesaj}</p>`;
+    function bilgiGoster(mesaj, yukleniyor = true, hata = false) {
+      bilgiKutusu.style.display = "flex";
+      bilgiKutusu.classList.toggle("hata", hata);
+      donerIkon.classList.toggle("gizli", !yukleniyor);
+      bilgiMetni.textContent = mesaj;
+    }
+
+    function belgeleriCiz() {
+      const suzulen =
+        aktifFiltre === "tumu"
+          ? sonBelgeler
+          : sonBelgeler.filter((b) => b.tur === aktifFiltre);
+
+      const kapsayici = document.getElementById("belgeListesi");
+      if (!suzulen.length) {
+        kapsayici.innerHTML = `<p style="color: var(--metin-soluk); font-size: 0.9rem;">Bu kategoride belge bulunamadı.</p>`;
+        return;
       }
-      return liste
+
+      kapsayici.innerHTML = suzulen
         .map((b) => {
-          const ekstra =
+          const turEtiketi =
             b.tur === "patent"
-              ? `Aile: <b>${htmlKacis(b.aile_kimligi || "Tahmini")}</b> (${htmlKacis(b.aile_guven_duzeyi)})`
-              : `DOI: <b>${htmlKacis(b.doi || "Yok")}</b>`;
-          const tekrar =
-            b.birlestirilen_tekrarlar && b.birlestirilen_tekrarlar.length
-              ? ` · Birleştirilen tekrarlar: ${htmlKacis(b.birlestirilen_tekrarlar.join(", "))}`
-              : "";
+              ? `<span class="etiket mor">Patent</span>`
+              : `<span class="etiket yesil">Akademik Makale</span>`;
+          const detay =
+            b.tur === "patent"
+              ? `Aile: ${htmlKacis(b.aile_kimligi || "Tahmini")}`
+              : `DOI: ${htmlKacis(b.doi || "Yok")}`;
           return `
             <div class="belge-karti">
               <div class="belge-ust">
-                <span class="belge-baslik">[${htmlKacis(b.kimlik)}] ${htmlKacis(b.baslik)}</span>
-                <span class="rozet">İlgililik: ${Math.round((b.ilgililik || 0) * 100)}%</span>
+                <div class="belge-baslik">${htmlKacis(b.baslik)}</div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  ${turEtiketi}
+                  <span class="etiket">İlgililik %${Math.round((b.ilgililik || 0) * 100)}</span>
+                </div>
               </div>
               <div class="belge-meta">
-                Tarih: ${htmlKacis(b.tarih)} · ${ekstra}${tekrar} · Kaynak: <code>${htmlKacis(b.kaynak_kimligi)}</code>
+                Kimlik: <b>${htmlKacis(b.kimlik)}</b> · Tarih: ${htmlKacis(b.tarih)} · ${detay}
               </div>
               <div class="belge-ozet">${htmlKacis(b.ozet)}</div>
             </div>
@@ -580,77 +757,72 @@
         .join("");
     }
 
-    function raporuEkranaBas(rapor) {
-      sonucAlani.classList.remove("gizli");
+    function yoneticiOzetiniCikar(markdown) {
+      const eslesme = markdown.match(/## (?:Yönetici Özeti|Executive Summary)\n([\s\S]*?)\n## /);
+      if (eslesme && eslesme[1]) return eslesme[1].trim();
+      return markdown.slice(0, 500);
+    }
 
-      const patentler = (rapor.belgeler || []).filter((b) => b.tur === "patent");
-      const makaleler = (rapor.belgeler || []).filter((b) => b.tur === "makale");
+    function raporuGoster(rapor) {
+      sonucBolumu.classList.remove("gizli");
+      sonBelgeler = rapor.belgeler || [];
+      const patentSayisi = sonBelgeler.filter((b) => b.tur === "patent").length;
+      const makaleSayisi = sonBelgeler.filter((b) => b.tur === "makale").length;
 
-      document.getElementById("ozetKutular").innerHTML = `
-        <div class="ozet-kutu"><div class="etiket">Durum</div><div class="deger">${htmlKacis(rapor.durum)}</div></div>
-        <div class="ozet-kutu"><div class="etiket">Veri Modu</div><div class="deger">${htmlKacis(rapor.mod)}</div></div>
-        <div class="ozet-kutu"><div class="etiket">LLM Sağlayıcı</div><div class="deger">${htmlKacis(rapor.model_saglayici)}</div></div>
-        <div class="ozet-kutu"><div class="etiket">Rapor Dili</div><div class="deger">${rapor.dil === "en" ? "İngilizce (EN)" : "Türkçe (TR)"}</div></div>
-        <div class="ozet-kutu"><div class="etiket">Belge Sayısı</div><div class="deger">${patentler.length} Patent / ${makaleler.length} Makale</div></div>
+      document.getElementById("ustEtiketler").innerHTML = `
+        <span class="etiket yesil">${patentSayisi} Patent · ${makaleSayisi} Makale</span>
+        <span class="etiket mor">Dil: ${rapor.dil === "en" ? "İngilizce" : "Türkçe"}</span>
+        <span class="etiket">Model: ${htmlKacis(rapor.model_saglayici)}</span>
+        <span class="etiket">Veri: ${rapor.mod === "canli" ? "Canlı OpenAlex + Patentler" : "Çevrimdışı Örnek Set"}</span>
       `;
 
+      document.getElementById("ozetMetni").textContent = yoneticiOzetiniCikar(rapor.markdown_raporu || "");
+
       document.getElementById("ajanAdimlari").innerHTML = (rapor.calisma_gunlugu || [])
-        .map((adim, i) => `<span class="ajan-adimi">${i + 1}. <b>${htmlKacis(adim.adim)}</b></span>`)
+        .map((a, i) => `<span class="etiket">${i + 1}. ${htmlKacis(a.adim)}</span>`)
         .join("");
 
-      const olgunlukSozlugu = {};
-      (rapor.olgunluk || []).forEach((o) => { olgunlukSozlugu[o.kume_kimligi] = o; });
+      const olgunlukMap = {};
+      (rapor.olgunluk || []).forEach((o) => { olgunlukMap[o.kume_kimligi] = o; });
 
-      document.getElementById("matrisGovdesi").innerHTML = (rapor.kumeler || [])
+      document.getElementById("panel-teknolojiler").innerHTML = (rapor.kumeler || [])
         .map((k) => {
-          const o = olgunlukSozlugu[k.kume_kimligi] || {};
-          const trlRozet =
+          const o = olgunlukMap[k.kume_kimligi] || {};
+          const trl =
             o.trl_veya_belirsiz != null
-              ? `<span class="rozet yesil">TRL ${o.trl_veya_belirsiz}</span>`
-              : `<span class="rozet sari">Belirsiz</span>`;
-          const kanitlar = (o.kanit_kimlikleri || []).join(", ") || "Yok";
+              ? `<span class="etiket yesil">Olgunluk: TRL ${o.trl_veya_belirsiz}</span>`
+              : `<span class="etiket sari">Olgunluk: Belirsiz (Deney kanıtı yok)</span>`;
           return `
-            <tr>
-              <td><code>${htmlKacis(k.kume_kimligi)}</code></td>
-              <td><b>${htmlKacis(k.teknoloji)}</b></td>
-              <td>${k.patent_sayisi}</td>
-              <td>${k.makale_sayisi}</td>
-              <td>${trlRozet}</td>
-              <td><code>${htmlKacis(kanitlar)}</code></td>
-              <td>${htmlKacis(o.gerekce || "")}</td>
-            </tr>
+            <div class="kume-karti">
+              <div class="kume-baslik">
+                <h3>${htmlKacis(k.teknoloji)}</h3>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <span class="etiket">${k.patent_sayisi} Patent · ${k.makale_sayisi} Makale</span>
+                  ${trl}
+                </div>
+              </div>
+              <div class="kume-gerekce">${htmlKacis(o.gerekce || "")}</div>
+            </div>
           `;
         })
         .join("");
 
-      document.getElementById("patentSayaci").textContent = patentler.length;
-      document.getElementById("makaleSayaci").textContent = makaleler.length;
-      document.getElementById("sekme-patentler").innerHTML = belgeKartlariOlustur(
-        patentler,
-        "İlgili patent bulunamadı."
-      );
-      document.getElementById("sekme-makaleler").innerHTML = belgeKartlariOlustur(
-        makaleler,
-        "İlgili akademik yayın bulunamadı."
-      );
-      document.getElementById("markdownAlani").textContent = rapor.markdown_raporu || "";
+      document.getElementById("toplamBelgeSayisi").textContent = sonBelgeler.length;
+      belgeleriCiz();
+      document.getElementById("markdownKutu").textContent = rapor.markdown_raporu || "";
     }
 
-    async function isiTakipEt(isId) {
+    async function isiBekle(isId) {
       for (let i = 0; i < 60; i++) {
         await new Promise((r) => setTimeout(r, 800));
         const yanit = await fetch(`/jobs/${isId}`);
-        if (!yanit.ok) throw new Error("İş durumu sorgulanamadı.");
+        if (!yanit.ok) throw new Error("İş durumu alınamadı.");
         const veri = await yanit.json();
-        durumGoster(`Asenkron iş (${isId.slice(0, 8)}...) durumu: ${veri.durum}`, true, false);
-        if (veri.durum === "tamamlandi" && veri.rapor) {
-          return veri.rapor;
-        }
-        if (veri.durum === "hatali") {
-          throw new Error(veri.hata || "Araştırma işi başarısız oldu.");
-        }
+        bilgiGoster(`Arka planda araştırılıyor (${veri.durum})...`, true, false);
+        if (veri.durum === "tamamlandi" && veri.rapor) return veri.rapor;
+        if (veri.durum === "hatali") throw new Error(veri.hata || "Araştırma başarısız oldu.");
       }
-      throw new Error("İş zaman aşımına uğradı.");
+      throw new Error("İstek zaman aşımına uğradı.");
     }
 
     arastirmaFormu.addEventListener("submit", async (olay) => {
@@ -659,40 +831,35 @@
       if (!soru) return;
 
       baslatDugmesi.disabled = true;
-      sonucAlani.classList.add("gizli");
-      durumGoster("5 ajanlı araştırma akışı başlatıldı (Planlayıcı → MCP Araştırmacı → Uzman → Denetçi → Raporlayıcı)...", true, false);
+      sonucBolumu.classList.add("gizli");
+      bilgiGoster("Patentler ve akademik makaleler taranıyor, lütfen birkaç saniye bekle...", true, false);
 
       try {
-        const govde = {
-          soru,
-          ortam: ortamGirdisi.value.trim() || null,
-          azami_sonuc: Number(azamiSonucSecimi.value),
-          canli_kaynak_kullan: canliKaynakKutusu.checked,
-          asenkron_mod: asenkronModKutusu.checked,
-        };
-
         const yanit = await fetch("/research", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(govde),
+          body: JSON.stringify({
+            soru,
+            ortam: ortamGirdisi.value.trim() || null,
+            azami_sonuc: Number(azamiSonucSecimi.value),
+            canli_kaynak_kullan: canliKaynakKutusu.checked,
+            asenkron_mod: asenkronModKutusu.checked,
+          }),
         });
 
         const veri = await yanit.json();
-        if (!yanit.ok) {
-          throw new Error(veri.detay || veri.detail || "İstek başarısız oldu.");
-        }
+        if (!yanit.ok) throw new Error(veri.detay || veri.detail || "İstek başarısız oldu.");
 
         let rapor = veri.rapor;
         if (yanit.status === 202 && veri.is_id) {
-          durumGoster(`Asenkron iş kuyruğa alındı (ID: ${veri.is_id.slice(0, 8)}...)`, true, false);
-          rapor = await isiTakipEt(veri.is_id);
+          rapor = await isiBekle(veri.is_id);
         }
+        if (!rapor) throw new Error("Rapor oluşturulamadı.");
 
-        if (!rapor) throw new Error("Rapor alınamadı.");
-        raporuEkranaBas(rapor);
-        durumCubugu.style.display = "none";
+        raporuGoster(rapor);
+        bilgiKutusu.style.display = "none";
       } catch (hata) {
-        durumGoster(`Hata: ${hata.message}`, false, true);
+        bilgiGoster(`Bir hata oluştu: ${hata.message}`, false, true);
       } finally {
         baslatDugmesi.disabled = false;
       }
