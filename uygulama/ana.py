@@ -20,8 +20,16 @@ from fastapi.responses import FileResponse, JSONResponse
 from ajanlar.model import gunluk_token_ozeti
 from uygulama.akis import arastirma_akisi
 from uygulama.semalar import ArastirmaIstegi, ArastirmaYaniti, IsDurumYaniti, NihaiRapor
+from uygulama.veritabani import (
+    gecmisi_listele,
+    is_getir,
+    is_kaydet,
+    is_sil,
+    veritabanini_hazirla,
+)
 
 load_dotenv()
+veritabanini_hazirla()
 
 logging.basicConfig(
     level=logging.INFO,
@@ -131,9 +139,14 @@ def _baslangic_durumu_olustur(istek: ArastirmaIstegi) -> dict[str, Any]:
 
 
 async def _isi_calistir(is_id: str, istek: ArastirmaIstegi) -> None:
-    """LangGraph araştırma akışını yürütür ve durumu ISLER sözlüğünde günceller."""
-    ISLER[is_id]["durum"] = "calisiyor"
-    ISLER[is_id]["guncellenme_zamani"] = _simdi_iso()
+    """LangGraph araştırma akışını yürütür ve durumu hem bellek hem SQLite'ta günceller."""
+    kayit = ISLER.get(is_id) or is_getir(is_id)
+    if not kayit:
+        return
+    kayit["durum"] = "calisiyor"
+    kayit["guncellenme_zamani"] = _simdi_iso()
+    ISLER[is_id] = kayit
+    is_kaydet(kayit)
     baslangic = time.perf_counter()
     try:
         sonuc_durumu = await arastirma_akisi.ainvoke(_baslangic_durumu_olustur(istek))
@@ -142,10 +155,12 @@ async def _isi_calistir(is_id: str, istek: ArastirmaIstegi) -> None:
             raise RuntimeError("Akış nihai_rapor üretmeden sonlandı.")
         dogrulanmis_rapor = NihaiRapor.model_validate(rapor_sozlugu)
         arac_hatalari = sonuc_durumu.get("hatalar", [])
-        ISLER[is_id]["durum"] = "tamamlandi"
-        ISLER[is_id]["rapor"] = dogrulanmis_rapor.model_dump()
-        ISLER[is_id]["arac_hatalari"] = arac_hatalari
-        ISLER[is_id]["guncellenme_zamani"] = _simdi_iso()
+        kayit["durum"] = "tamamlandi"
+        kayit["rapor"] = dogrulanmis_rapor.model_dump()
+        kayit["arac_hatalari"] = arac_hatalari
+        kayit["guncellenme_zamani"] = _simdi_iso()
+        ISLER[is_id] = kayit
+        is_kaydet(kayit)
         gunlukcu.info(
             json.dumps(
                 {
@@ -159,9 +174,11 @@ async def _isi_calistir(is_id: str, istek: ArastirmaIstegi) -> None:
             )
         )
     except Exception as hata:  # noqa: BLE001
-        ISLER[is_id]["durum"] = "hatali"
-        ISLER[is_id]["hata"] = str(hata)
-        ISLER[is_id]["guncellenme_zamani"] = _simdi_iso()
+        kayit["durum"] = "hatali"
+        kayit["hata"] = str(hata)
+        kayit["guncellenme_zamani"] = _simdi_iso()
+        ISLER[is_id] = kayit
+        is_kaydet(kayit)
         gunlukcu.exception(
             json.dumps(
                 {
@@ -281,8 +298,9 @@ async def arastirma_baslat(
 
     is_id = str(uuid.uuid4())
     simdi = _simdi_iso()
-    ISLER[is_id] = {
+    yeni_kayit = {
         "is_id": is_id,
+        "soru": govde.soru,
         "durum": "sirada",
         "olusturulma_zamani": simdi,
         "guncellenme_zamani": simdi,
@@ -290,6 +308,8 @@ async def arastirma_baslat(
         "hata": None,
         "arac_hatalari": [],
     }
+    ISLER[is_id] = yeni_kayit
+    is_kaydet(yeni_kayit)
     istek.state.is_id = is_id
 
     if govde.asenkron_mod:
@@ -317,7 +337,7 @@ async def arastirma_baslat(
 @uygulama.get("/jobs/{is_id}", response_model=IsDurumYaniti)
 async def is_durumu_sorgula(is_id: str) -> IsDurumYaniti:
     """İş durumunu (sirada / calisiyor / tamamlandi / hatali) ve varsa raporu döndürür; bilinmeyen ID için 404."""
-    kayit = ISLER.get(is_id)
+    kayit = ISLER.get(is_id) or is_getir(is_id)
     if not kayit:
         raise HTTPException(status_code=404, detail=f"'{is_id}' kimlikli iş bulunamadı.")
 
@@ -329,3 +349,20 @@ async def is_durumu_sorgula(is_id: str) -> IsDurumYaniti:
         rapor=NihaiRapor.model_validate(kayit["rapor"]) if kayit["rapor"] else None,
         hata=kayit["hata"],
     )
+
+
+@uygulama.get("/gecmis")
+async def arastirma_gecmisi(limit: int = 20) -> dict[str, Any]:
+    """SQLite veritabanında saklanan geçmiş araştırmaları en yeniden eskiye listeler."""
+    kayitlar = gecmisi_listele(limit=limit)
+    return {"toplam": len(kayitlar), "kayitlar": kayitlar}
+
+
+@uygulama.delete("/gecmis/{is_id}")
+async def arastirma_kaydi_sil(is_id: str) -> dict[str, str]:
+    """Belirtilen araştırma kaydını hem bellekten hem SQLite'tan siler; yoksa 404 döner."""
+    ISLER.pop(is_id, None)
+    silindi = is_sil(is_id)
+    if not silindi:
+        raise HTTPException(status_code=404, detail=f"'{is_id}' kimlikli kayıt bulunamadı.")
+    return {"durum": "silindi", "is_id": is_id}
