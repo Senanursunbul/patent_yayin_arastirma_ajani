@@ -21,6 +21,8 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Çalışma çıktıları
+# Çalışma çıktıları ve yerel SQLite veritabanı
 degerlendirme/son_degerlendirme_raporu.json
+veri/
+*.db
 *.log
