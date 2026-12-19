@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
 from ajanlar.model import gunluk_token_ozeti
@@ -44,6 +45,26 @@ uygulama = FastAPI(
         "LangGraph StateGraph, LangChain, MCP ve FastAPI ile geliştirilmiş "
         "çok dilli otonom patent ve akademik yayın araştırma servisi."
     ),
+)
+
+# Ayrı bir frontend (React, Vite, Next.js vb.) bağlayabilmek için CORS izinleri
+_varsayilan_cors = (
+    "http://localhost:3000,http://127.0.0.1:3000,"
+    "http://localhost:5173,http://127.0.0.1:5173,"
+    "http://localhost:8000,http://127.0.0.1:8000"
+)
+CORS_IZINLI_ADRESLER = [
+    adres.strip()
+    for adres in os.getenv("CORS_IZINLI_ADRESLER", _varsayilan_cors).split(",")
+    if adres.strip()
+]
+
+uygulama.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_IZINLI_ADRESLER,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
 )
 
 # Bellek içi asenkron/senkron iş kayıt deposu

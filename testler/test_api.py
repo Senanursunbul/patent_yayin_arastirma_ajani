@@ -159,3 +159,18 @@ async def test_gunluk_token_kotasi_asildiginda_429_doner(monkeypatch):
     GUNLUK_TOKEN_KULLANIMI["cikti_token"] = 0
     GUNLUK_TOKEN_KULLANIMI["toplam_token"] = 0
 
+
+@pytest.mark.asyncio
+async def test_cors_izinli_adres_basligi_doner():
+    tasima = ASGITransport(app=uygulama)
+    async with AsyncClient(transport=tasima, base_url="http://test") as istemci:
+        yanit = await istemci.options(
+            "/research",
+            headers={
+                "Origin": "http://localhost:3000",
+                "Access-Control-Request-Method": "POST",
+            },
+        )
+    assert yanit.status_code == 200
+    assert yanit.headers.get("access-control-allow-origin") == "http://localhost:3000"
+
