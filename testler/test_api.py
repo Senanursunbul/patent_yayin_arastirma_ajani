@@ -174,3 +174,38 @@ async def test_cors_izinli_adres_basligi_doner():
     assert yanit.status_code == 200
     assert yanit.headers.get("access-control-allow-origin") == "http://localhost:3000"
 
+
+@pytest.mark.asyncio
+async def test_rapor_md_ve_csv_olarak_indirilebilir(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "taklit")
+    IP_ISTEK_ZAMANLARI.clear()
+    GUNLUK_KOTA_KAYDI["gun"] = ""
+    GUNLUK_KOTA_KAYDI["sayac"] = 0
+
+    tasima = ASGITransport(app=uygulama)
+    async with AsyncClient(transport=tasima, base_url="http://test") as istemci:
+        yanit = await istemci.post(
+            "/research",
+            json={
+                "soru": "Endüstriyel motorlarda enerji verimliliği kontrol yöntemleri",
+                "canli_kaynak_kullan": False,
+                "azami_sonuc": 6,
+            },
+        )
+        assert yanit.status_code == 200
+        is_id = yanit.json()["is_id"]
+
+        md_yanit = await istemci.get(f"/jobs/{is_id}/indir?format=md")
+        assert md_yanit.status_code == 200
+        assert "text/markdown" in md_yanit.headers.get("content-type", "")
+        assert "attachment" in md_yanit.headers.get("content-disposition", "")
+        assert "Teknoloji Karşılaştırma Matrisi" in md_yanit.text
+
+        csv_yanit = await istemci.get(f"/jobs/{is_id}/indir?format=csv")
+        assert csv_yanit.status_code == 200
+        assert "text/csv" in csv_yanit.headers.get("content-type", "")
+        assert "Kimlik,Baslik,Tarih" in csv_yanit.text
+
+        gecersiz = await istemci.get(f"/jobs/{is_id}/indir?format=pdf")
+        assert gecersiz.status_code == 400
+

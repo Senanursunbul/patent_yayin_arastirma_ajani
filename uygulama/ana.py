@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import csv
+import io
 import json
 import logging
 import os
@@ -369,6 +371,82 @@ async def is_durumu_sorgula(is_id: str) -> IsDurumYaniti:
         guncellenme_zamani=kayit["guncellenme_zamani"],
         rapor=NihaiRapor.model_validate(kayit["rapor"]) if kayit["rapor"] else None,
         hata=kayit["hata"],
+    )
+
+
+def _rapordan_csv_uret(rapor: dict[str, Any]) -> str:
+    """Rapor belgelerini Türkçe karakter uyumlu (UTF-8 BOM) Excel CSV metnine dönüştürür."""
+    tampon = io.StringIO()
+    tampon.write("\ufeff")  # Microsoft Excel'de Türkçe karakterlerin doğru açılması için UTF-8 BOM
+    yazici = csv.writer(tampon)
+    yazici.writerow(
+        [
+            "Tur",
+            "Kimlik",
+            "Baslik",
+            "Tarih",
+            "Ilgililik",
+            "Aile_Kimligi",
+            "DOI",
+            "Kaynak_Kimligi",
+            "Ilgililik_Gerekcesi",
+        ]
+    )
+    for b in rapor.get("belgeler", []):
+        yazici.writerow(
+            [
+                b.get("tur", ""),
+                b.get("kimlik", ""),
+                b.get("baslik", ""),
+                b.get("tarih", ""),
+                b.get("ilgililik", ""),
+                b.get("aile_kimligi") or "",
+                b.get("doi") or "",
+                b.get("kaynak_kimligi", ""),
+                b.get("ilgililik_gerekcesi", ""),
+            ]
+        )
+    return tampon.getvalue()
+
+
+@uygulama.get("/jobs/{is_id}/indir")
+async def raporu_indir(is_id: str, format: str = "md") -> Response:
+    """Tamamlanmış bir araştırma raporunu Markdown (.md) veya Excel uyumlu CSV (.csv) olarak indirir."""
+    secilen_format = format.strip().lower()
+    if secilen_format not in ("md", "csv"):
+        raise HTTPException(
+            status_code=400,
+            detail="Desteklenmeyen format. Yalnızca 'md' veya 'csv' kullanılabilir.",
+        )
+
+    kayit = ISLER.get(is_id) or is_getir(is_id)
+    if not kayit:
+        raise HTTPException(status_code=404, detail=f"'{is_id}' kimlikli iş bulunamadı.")
+    if kayit.get("durum") != "tamamlandi" or not kayit.get("rapor"):
+        raise HTTPException(
+            status_code=409,
+            detail="Rapor henüz tamamlanmadığı için indirilemez.",
+        )
+
+    kisa_id = is_id[:8]
+    rapor = kayit["rapor"]
+    if secilen_format == "csv":
+        icerik = _rapordan_csv_uret(rapor)
+        return Response(
+            content=icerik.encode("utf-8"),
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="arastirma_{kisa_id}.csv"'
+            },
+        )
+
+    md_icerik = rapor.get("markdown_raporu", "")
+    return Response(
+        content=md_icerik.encode("utf-8"),
+        media_type="text/markdown; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="arastirma_{kisa_id}.md"'
+        },
     )
 
 
