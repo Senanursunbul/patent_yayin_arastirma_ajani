@@ -87,7 +87,7 @@ def planlayici_dugumu(durum: AjanDurumu) -> dict[str, Any]:
         "es_anlamlilar": genisletilmis["es_anlamlilar"],
         "ipc_cpc_kodlari": genisletilmis["ipc_cpc_kodlari"],
         "arama_sorgulari": sorgular[:5],
-        "gerekli_araclar": ["akademik_makale_ara", "patent_ara"],
+        "gerekli_araclar": ["akademik_makale_ara", "arxiv_makale_ara", "patent_ara"],
         "revizyon_notu": revizyon_talimati,
     }
 

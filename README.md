@@ -123,6 +123,7 @@ docker run --rm -p 8000:8000 --env-file .env patent-yayin-arastirma-ajani
 
 Resmi `mcp` Python SDK (`FastMCP`) kullanılarak `araclar/mcp_sunucu.py` içinde özel bir yerel MCP sunucusu geliştirildi ve `araclar/mcp_istemci.py` üzerinden `stdio` aktarımıyla bağlandı:
 - `akademik_makale_ara`: Ücretsiz ve anahtarsız **OpenAlex API**'yi zaman aşımı ve sınırlı yeniden deneme ile canlı sorgular; çevrimdışı durumda yerel örnek yayınlara geçer.
+- `arxiv_makale_ara`: Ücretsiz ve anahtarsız **arXiv API** üzerinden en güncel ön-baskı makalelerini canlı sorgular (`ARXIV_ENABLED=true`).
 - `patent_ara`: Aile tekrarları ve eksik aile kimliği örnekleri içeren yerel patent havuzunu sorgular (ücretli/hesap gerektiren patent API zorunluluğu olmadan çalışır).
 - `patent_ailesi_getir`: Patent kimliğine göre bilinen aile üyelerini döndürür.
 

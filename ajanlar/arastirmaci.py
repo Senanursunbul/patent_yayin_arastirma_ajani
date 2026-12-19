@@ -50,7 +50,33 @@ async def _mcp_ile_veri_topla(
             ham_belgeler.append(oge)
             kaynaklar.append(kaynak)
 
-    # 2. MCP üzerinden patent araması
+    # 2. MCP üzerinden canlı arXiv ön-baskı makale araması (sadece canlı modda)
+    if canli_kullan:
+        try:
+            arxiv_yaniti = await istemci.arac_cagir(
+                "arxiv_makale_ara",
+                {
+                    "sorgu": ana_sorgu,
+                    "azami_sonuc": min(azami_sonuc, 5),
+                    "canli_kullan": True,
+                },
+            )
+            if arxiv_yaniti.get("uyari"):
+                sinirlamalar.append(str(arxiv_yaniti["uyari"]))
+            if arxiv_yaniti.get("koken") == "canli" and arxiv_yaniti.get("belgeler"):
+                canli_goruldu = True
+            for belge in arxiv_yaniti.get("belgeler", []):
+                kaynak = kaynak_kaydi_olustur(
+                    belge, konumlayici=f"mcp:arxiv_makale_ara?sorgu={ana_sorgu[:60]}"
+                )
+                belge["kaynak_kimligi"] = kaynak["kimlik"]
+                ham_belgeler.append(belge)
+                kaynaklar.append(kaynak)
+        except Exception as hata:  # noqa: BLE001
+            hatalar.append(f"MCP aracı arxiv_makale_ara başarısız oldu: {hata}")
+            sinirlamalar.append("arXiv araması başarısız oldu; OpenAlex ve patentlerle devam edildi.")
+
+    # 3. MCP üzerinden patent araması
     try:
         patent_yaniti = await istemci.arac_cagir(
             "patent_ara",
