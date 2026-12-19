@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 
 from araclar.mcp_istemci import ArastirmaMCPIstemcisi
+from araclar.mcp_sunucu import _arxiv_xml_ayristir
 from uygulama.akis import arastirma_akisi, denetim_sonrasi_yonlendir
 
 
@@ -11,6 +12,7 @@ async def test_mcp_istemcisi_gercek_sunucu_araclarini_listeler_ve_cagirir():
     istemci = ArastirmaMCPIstemcisi(zaman_asimi_saniye=20)
     araclar = await istemci.araclari_listele()
     assert "akademik_makale_ara" in araclar
+    assert "arxiv_makale_ara" in araclar
     assert "patent_ara" in araclar
     assert "patent_ailesi_getir" in araclar
 
@@ -26,6 +28,26 @@ async def test_mcp_istemcisi_gercek_sunucu_araclarini_listeler_ve_cagirir():
     )
     assert makale_sonucu["arac"] == "akademik_makale_ara"
     assert len(makale_sonucu["belgeler"]) > 0
+
+
+def test_arxiv_xml_ayristirici_dogru_belge_uretir():
+    ornek_xml = """<?xml version="1.0" encoding="UTF-8"?>
+    <feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+      <entry>
+        <id>http://arxiv.org/abs/2501.01234v1</id>
+        <published>2025-01-05T12:00:00Z</published>
+        <title>  Energy-Efficient Control of PMSM Drives  </title>
+        <summary>  Validated on a 15 kW laboratory dynamometer testbench.  </summary>
+        <arxiv:doi>10.1109/TEST.2025.0001</arxiv:doi>
+      </entry>
+    </feed>
+    """
+    belgeler = _arxiv_xml_ayristir(ornek_xml)
+    assert len(belgeler) == 1
+    assert belgeler[0]["kimlik"] == "arXiv:2501.01234v1"
+    assert belgeler[0]["tarih"] == "2025-01-05"
+    assert belgeler[0]["doi"] == "10.1109/TEST.2025.0001"
+    assert belgeler[0]["koken"] == "canli"
 
 
 def test_kosullu_kenar_tekrar_ve_raporlama_yonlendirmesi():
