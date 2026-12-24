@@ -74,10 +74,17 @@ def planlayici_dugumu(durum: AjanDurumu) -> dict[str, Any]:
                 if isinstance(ayristirilmis.get("alt_gorevler"), list) and ayristirilmis["alt_gorevler"]:
                     alt_gorevler = [str(g) for g in ayristirilmis["alt_gorevler"][:6]]
                 if isinstance(ayristirilmis.get("ek_sorgular"), list):
-                    for s in ayristirilmis["ek_sorgular"][:2]:
-                        s_metin = str(s).strip()
-                        if s_metin and s_metin not in sorgular:
-                            sorgular.append(s_metin)
+                    # LLM'in ürettiği İngilizce teknik sorguyu uluslararası arama için öne al
+                    eklenenler = [
+                        str(s).strip() for s in ayristirilmis["ek_sorgular"][:2] if str(s).strip()
+                    ]
+                    if eklenenler and not genisletilmis["es_anlamlilar"]:
+                        sorgular = eklenenler + [s for s in sorgular if s not in eklenenler]
+                        genisletilmis["es_anlamlilar"] = eklenenler
+                    else:
+                        for s_metin in eklenenler:
+                            if s_metin not in sorgular:
+                                sorgular.append(s_metin)
             except Exception:  # noqa: BLE001
                 pass  # JSON dışı LLM çıktısında deterministik plan korunur
 

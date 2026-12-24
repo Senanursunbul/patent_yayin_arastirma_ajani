@@ -42,9 +42,12 @@ def denetci_dugumu(durum: AjanDurumu) -> dict[str, Any]:
     # 3. Kapsam kontrolü
     patent_sayisi = sum(1 for b in belgeler if b.get("tur") == "patent")
     makale_sayisi = sum(1 for b in belgeler if b.get("tur") == "makale")
+    plan = durum.get("plan") or {}
+    motor_alani_mi = bool(plan.get("ipc_cpc_kodlari"))
+
     if len(belgeler) < 2:
         sorunlar.append(f"Yetersiz ilgili belge bulundu ({len(belgeler)} adet); sorgu genişletilmeli.")
-    if patent_sayisi == 0:
+    if motor_alani_mi and patent_sayisi == 0:
         sorunlar.append("Mevcut kanıt setinde ilgili patent bulunamadı.")
     if makale_sayisi == 0:
         sorunlar.append("Mevcut kanıt setinde ilgili akademik makale bulunamadı.")
@@ -58,8 +61,7 @@ def denetci_dugumu(durum: AjanDurumu) -> dict[str, Any]:
     gecti = len(sorunlar) == 0
     tekrar_dene = (not gecti) and (tekrar_sayisi < azami_tekrar)
     revizyon_talimati = (
-        "Endüstriyel motor kontrol eş anlamlılarıyla (FOC, MPC, VFD, PMSM, SiC inverter) "
-        f"sorguyu genişlet. Giderilecek eksikler: {'; '.join(sorunlar)}"
+        f"Sorguyu konuya uygun İngilizce teknik eş anlamlılarla genişlet. Giderilecek eksikler: {'; '.join(sorunlar)}"
         if tekrar_dene
         else None
     )

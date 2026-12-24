@@ -27,6 +27,13 @@ def test_sorgu_genisletme_es_anlamli_ve_ipc_kodlari_uretir():
     assert len(sonuc["arama_sorgulari"]) >= 2
 
 
+def test_motor_disi_konu_motor_sorgusu_uretmez():
+    sonuc = teknik_sorgulari_genislet("Tıbbi görüntülerde yapay zeka ile tümör tespiti")
+    assert sonuc["arama_sorgulari"][0] == "Tıbbi görüntülerde yapay zeka ile tümör tespiti"
+    assert all("electric motor" not in s.lower() for s in sonuc["arama_sorgulari"])
+    assert sonuc["ipc_cpc_kodlari"] == []
+
+
 def test_tekillestirme_aile_ve_doi_birlestirir_eksik_aileyi_isaretler():
     birlesik = ORNEK_PATENTLER + ORNEK_MAKALELER
     tekil, istatistik = belgeleri_tekillestir(birlesik)

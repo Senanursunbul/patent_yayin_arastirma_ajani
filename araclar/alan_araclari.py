@@ -355,25 +355,32 @@ def teknik_sorgulari_genislet(
                     if d not in es_anlamlilar:
                         es_anlamlilar.append(d)
 
-    # Uluslararası makale ve patent araması için İngilizce teknik sorgular da üretilir
-    if not es_anlamlilar:
-        es_anlamlilar = ["electric motor", "energy efficiency", "variable frequency drive", "control method"]
+    # Motor/enerji alanı eşleştiyse alan sorgularını zenginleştir;
+    # farklı bir teknik konu sorulduysa kullanıcının kendi sorusunu koru!
+    if es_anlamlilar:
+        ipc_kodlari = [kod for kod, _ in IPC_CPC_IPUCLARI[:4]]
+        temel_sorgu = " ".join(es_anlamlilar[:4])
+        sorgular = [
+            temel_sorgu,
+            "industrial electric motor energy efficiency control FOC MPC",
+        ]
+        if ortam:
+            sorgular.append(f"{temel_sorgu} {ortam}")
+        if performans_gereksinimleri:
+            sorgular.append(f"{temel_sorgu} {performans_gereksinimleri}")
+        if tekrar_sayisi > 0:
+            sorgular.append("SiC inverter PWM PMSM induction motor loss minimization predictive maintenance")
+    else:
+        ipc_kodlari = []
+        temel_sorgu = soru.strip()
+        sorgular = [temel_sorgu]
+        if ortam:
+            sorgular.append(f"{temel_sorgu} {ortam}")
+        if performans_gereksinimleri:
+            sorgular.append(f"{temel_sorgu} {performans_gereksinimleri}")
 
-    ipc_kodlari = [kod for kod, _ in IPC_CPC_IPUCLARI[:4]]
-
-    temel_sorgu = " ".join(es_anlamlilar[:4])
-    sorgular = [
-        temel_sorgu,
-        "industrial electric motor energy efficiency control FOC MPC",
-    ]
-    if ortam:
-        sorgular.append(f"{temel_sorgu} {ortam}")
-    if performans_gereksinimleri:
-        sorgular.append(f"{temel_sorgu} {performans_gereksinimleri}")
-    if tekrar_sayisi > 0:
-        sorgular.append("SiC inverter PWM PMSM induction motor loss minimization predictive maintenance")
-        if revizyon_talimati:
-            sorgular.append(revizyon_talimati[:120])
+    if tekrar_sayisi > 0 and revizyon_talimati:
+        sorgular.append(revizyon_talimati[:120])
 
     tekil_sorgular = list(dict.fromkeys(s.strip() for s in sorgular if s.strip()))
 
